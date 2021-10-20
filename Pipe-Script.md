@@ -52,3 +52,15 @@ ifStat =
 stat = ifStat | exprStat
 stats = wsle0 [stat { wsle1 stats }]
 ```
+
+## 顶级定义
+```ebnf
+include = '-' ws0 'include' ws0 stringConstant
+platformSet = identifier | ('{' ws0 [identifier { ws0 ',' ws0 identifier }] '}')
+platformFilter = [ 'for' ws0 platformSet ] ws0 [ 'to' ws0 platformSet ]
+blocks = 
+    '-' ws0 ('task' | 'action' | 'before' ws1 'action' | 'after' ws1 'action' | 'operation') ws1 
+    identifier { ws1 variable } platformFilter ws1 stats
+
+pipeScript = wsle0 { blocks } wsle0 eof
+```
