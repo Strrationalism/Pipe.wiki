@@ -1,6 +1,6 @@
 # 概述
 
-Pipe Script是用于描述Pipe构建任务的脚本语言。
+PipeScript是用于描述Pipe构建任务的脚本语言。
 
 # 文法
 
