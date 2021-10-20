@@ -39,3 +39,16 @@ wexpr = '(' wsle0 expr wsle0 ')' | atomic | expandExpr | listExpr
 exprList = wexpr { wsle1 wexpr }
 expr = applyExpr | atomic | expand | wexpr | listExpr
 ```
+
+## 语句
+
+```ebnf
+exprStat = expr
+statBlock = '{' wsle0 stats wsle0 '}'
+ifStat = 
+    'if' wsle1 expr wsle0 statBlock 
+    { wsle0 'else' wsle1 'if' wsle1 expr wsle0 statBlock } 
+    [ wsle0 'else' wsle0 statBlock ]
+stat = ifStat | exprStat
+stats = wsle0 [stat { wsle1 stats }]
+```
