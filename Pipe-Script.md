@@ -11,7 +11,7 @@ digit = '0' | '1'  ... | '9'
 alpha = 'a' | 'b' ..  | 'z' | 'A' | 'B' .. | 'Z'
 
 identifier = ('-' | alpha) { alpha | digit | '-' | '_' }
-variable = '$' identifier
+variable = '%' identifier '%'
 bool = 'true' | 'false'
 int = [ '-' ] digit { digit }
 number = [ '-' ] digit { digit } '.' { digit }
