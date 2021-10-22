@@ -62,5 +62,5 @@ blocks =
     '-' ws0 ('task' | 'action' | 'before' ws1 'action' | 'after' ws1 'action' | 'operation') ws1 
     identifier { ws1 variable } platformFilter ws1 stats
 
-pipeScript = wsle0 { blocks } wsle0 eof
+pipeScript = { wsle0 blocks wsle0 } eof
 ```
