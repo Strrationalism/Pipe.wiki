@@ -10,7 +10,7 @@ PipeScript是用于描述Pipe构建任务的脚本语言。
 digit = '0' | '1'  ... | '9'
 alpha = 'a' | 'b' ..  | 'z' | 'A' | 'B' .. | 'Z'
 
-identifier = ('-' | alpha) { alpha | digit | '-' | '_' }
+identifier = ('-' | '_' | alpha) { alpha | digit | '-' | '_' }
 variable = '%' identifier '%'
 bool = 'true' | 'false'
 int = [ '-' ] digit { digit }
