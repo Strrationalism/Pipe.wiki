@@ -32,7 +32,7 @@ wsle1 = whitespaceOrLineEnd wsle0
 
 ```ebnf
 atomic = number | bool | stringConstant | int | variable | identifier
-expand = '~' wexpr | '~~' wexpr
+expand = '!' wexpr
 listExpr = '[' wsle0 exprList wsle0 ']'
 applyExpr = exprList
 wexpr = '(' wsle0 expr wsle0 ')' | atomic | expandExpr | listExpr
