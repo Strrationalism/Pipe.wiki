@@ -115,27 +115,38 @@ copy-file "b.png" "c.png"
 
 ```
 
-### 段落之间的调用及作用域的传递
+### 段落之间的调用
 
-- 基本规则
-  * 在更下一级的段落中声明的临时变量及对变量的修改不会被传递给上一层段落
+ None               | To Action             | To Task         | To Operation
+ ------------------ | --------------------- | --------------- | ---
+Call From Action    | 执行并等待结束         | 生成构建任务     | 执行并等待结束
+Call From Task      | 不可调用               | 生成更多构建任务 | 执行并等待结束
+Call From Operation | 不可调用               | 不可调用        | 执行并等待结束
 
-- 从action呼出的规则
-  * before action的作用域将会传递给同名action
-  * 同名action的作用域将会传递给同名after action
-  * action可以调用action，同时作用域将会被传递给被调用的action，等待此action全部工作结束
-  * action可以调用task，同时将作用域传给被调用的task
-  * action可以调用operation，同时将作用域传给被调用的operation
+## 阶段
 
-- 从task呼出的规则
-  * task不可以调用action
-  * task可以调用其他task，并将作用域传递给此task，以创建更多构建任务
-  * task可以调用operation，并将作用域传递给此operation
-  * task结束后，之后调用task同名operation时，将会把task结束时的作用域传递给operation
+![](https://mermaid.ink/svg/eyJjb2RlIjoiZmxvd2NoYXJ0IExSXG4gICAgc3ViZ3JhcGggc3RhZ2VQcmVbXCLpooTlpITnkIbpmLbmrrVcIl1cbiAgICAgICAgYmVmb3JlQWN0aW9uW1wiYmVmb3JlIGFjdGlvblwiXVxuICAgIGVuZFxuICAgIHN1YmdyYXBoIHN0YWdlQW5hbFtcIuWIhuaekOmYtuautVwiXVxuICAgICAgICBhY3Rpb24gLS0-IHxjYWxsfCBvcFtcIm9wZXJhdGlvbiB4XCJdXG4gICAgICAgIGFjdGlvbiAtLT4gfGNhbGx8IG9wMltcIm9wZXJhdGlvbiB5XCJdXG4gICAgICAgIGFjdGlvbiAtLT4gfGNhbGx8IHRhc2tBW1widGFzayBhXCJdXG4gICAgICAgIGFjdGlvbiAtLT4gfGNhbGx8IHRhc2tCW1widGFzayBiXCJdXG4gICAgICAgIGFjdGlvbiAtLT4gfGNhbGx8IHRhc2tDW1widGFzayBjXCJdXG4gICAgZW5kXG4gICAgc3ViZ3JhcGggc3RhZ2VCdWlsZFtcIuaehOW7uumYtuautVwiXVxuICAgICAgICB0YXNrQSAtLi4tPiB8Z2VuZXJhdGUgdGFzayBhbmQgcGFzcyB2YXJpYWJsZXN8b3BlcmF0aW9uQVtcIm9wZXJhdGlvbiBhXCJdXG4gICAgICAgIHRhc2tCIC0uLi0-IHxnZW5lcmF0ZSB0YXNrIGFuZCBwYXNzIHZhcmlhYmxlc3xvcGVyYXRpb25CW1wib3BlcmF0aW9uIGJcIl1cbiAgICAgICAgdGFza0MgLS4uLT4gfGdlbmVyYXRlIHRhc2sgYW5kIHBhc3MgdmFyaWFibGVzfG9wZXJhdGlvbkNbXCJvcGVyYXRpb24gY1wiXVxuICAgIGVuZFxuICAgIHN1YmdyYXBoIHN0YWdlQ2xlYW5bXCLmuIXnkIbpmLbmrrVcIl1cbiAgICAgICAgYWZ0ZXJBY3Rpb25bXCJhZnRlciBhY3Rpb25cIl1cbiAgICBlbmRcbiAgICBiZWZvcmVBY3Rpb24gPT0-IGFjdGlvblxuICAgIHN0YWdlQnVpbGQgPT0-IGFmdGVyQWN0aW9uXG4gICAgXG5cbiIsIm1lcm1haWQiOnsidGhlbWUiOiJkYXJrIn0sInVwZGF0ZUVkaXRvciI6ZmFsc2UsImF1dG9TeW5jIjp0cnVlLCJ1cGRhdGVEaWFncmFtIjpmYWxzZX0)
 
-- 从operation呼出的规则
-  * operation不可以调用action和task
-  * operation可以将作用域传递给它调用的operation
-  * 与task同名的operation在结束后，其作用域将会被销毁
-
-
+```mermaid
+flowchart LR
+    subgraph stagePre["预处理阶段"]
+        beforeAction["before action"]
+    end
+    subgraph stageAnal["分析阶段"]
+        action --> |call| op["operation x"]
+        action --> |call| op2["operation y"]
+        action --> |call| taskA["task a"]
+        action --> |call| taskB["task b"]
+        action --> |call| taskC["task c"]
+    end
+    subgraph stageBuild["构建阶段"]
+        taskA -..-> |generate task and pass variables|operationA["operation a"]
+        taskB -..-> |generate task and pass variables|operationB["operation b"]
+        taskC -..-> |generate task and pass variables|operationC["operation c"]
+    end
+    subgraph stageClean["清理阶段"]
+        afterAction["after action"]
+    end
+    beforeAction ==> action
+    stageBuild ==> afterAction
+```
