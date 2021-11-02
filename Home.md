@@ -150,3 +150,33 @@ flowchart LR
     beforeAction ==> action
     stageBuild ==> afterAction
 ```
+
+# 示例脚本
+
+```pipe
+- task Create-Font %ttfFile% for { Windows, Linux } to Nintendo-Switch
+set %more% (tail %ttfFile%)
+set %ttfFile% (head %ttfFile%)
+set %outFile% (changeExtension %ttfFile% ".out")
+input %ttfFile%
+output %outFile%
+
+- operation Create-Font %ttfFile%
+sdftool %ttfFile% %temp%
+spritepacker %temp% %outFile%
+
+- action build for Windows to Nintendo-Switch
+
+CreateFont "1.ttf"
+CreateFont "2.ttf"
+
+
+- before action build for Windows to Nintendo-Switch
+set %out% "./output"
+mkdir %out%
+
+- after action build for Windows to Nintendo-Switch
+
+- include "More.pipe"
+
+```
