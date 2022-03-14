@@ -102,16 +102,24 @@ action段落用于描述一个动作，该动作将会创建一系列任务，�
 
 如果没有特殊参数，Pipe将会自动从`build` action开始执行。
 
+在任何动作开始执行之前，将会执行`before all`；在所有动作执行结束之后将会执行`after all`。
+
 ```pipe
 - action build
 copy-file "a.png" "b.png"
 copy-file "b.png" "c.png"
+
+- before all
+# 在执行任何动作之前执行
 
 - before action build
 # 在执行build之前执行
 
 - after action
 # 在执行build之后执行
+
+- after all
+# 在所有动作执行结束后执行
 
 ```
 
@@ -125,12 +133,12 @@ Call From Operation | 不可调用               | 不可调用        | 执行�
 
 ## 阶段
 
-![](https://mermaid.ink/svg/eyJjb2RlIjoiZmxvd2NoYXJ0IExSXG4gICAgc3ViZ3JhcGggc3RhZ2VQcmVbXCLpooTlpITnkIbpmLbmrrVcIl1cbiAgICAgICAgYmVmb3JlQWN0aW9uW1wiYmVmb3JlIGFjdGlvblwiXVxuICAgIGVuZFxuICAgIHN1YmdyYXBoIHN0YWdlQW5hbFtcIuWIhuaekOmYtuautVwiXVxuICAgICAgICBhY3Rpb24gLS0-IHxjYWxsfCBvcFtcIm9wZXJhdGlvbiB4XCJdXG4gICAgICAgIGFjdGlvbiAtLT4gfGNhbGx8IG9wMltcIm9wZXJhdGlvbiB5XCJdXG4gICAgICAgIGFjdGlvbiAtLT4gfGNhbGx8IHRhc2tBW1widGFzayBhXCJdXG4gICAgICAgIGFjdGlvbiAtLT4gfGNhbGx8IHRhc2tCW1widGFzayBiXCJdXG4gICAgICAgIGFjdGlvbiAtLT4gfGNhbGx8IHRhc2tDW1widGFzayBjXCJdXG4gICAgZW5kXG4gICAgc3ViZ3JhcGggc3RhZ2VCdWlsZFtcIuaehOW7uumYtuautVwiXVxuICAgICAgICB0YXNrQSAtLi4tPiB8Z2VuZXJhdGUgdGFzayBhbmQgcGFzcyB2YXJpYWJsZXN8b3BlcmF0aW9uQVtcIm9wZXJhdGlvbiBhXCJdXG4gICAgICAgIHRhc2tCIC0uLi0-IHxnZW5lcmF0ZSB0YXNrIGFuZCBwYXNzIHZhcmlhYmxlc3xvcGVyYXRpb25CW1wib3BlcmF0aW9uIGJcIl1cbiAgICAgICAgdGFza0MgLS4uLT4gfGdlbmVyYXRlIHRhc2sgYW5kIHBhc3MgdmFyaWFibGVzfG9wZXJhdGlvbkNbXCJvcGVyYXRpb24gY1wiXVxuICAgIGVuZFxuICAgIHN1YmdyYXBoIHN0YWdlQ2xlYW5bXCLmuIXnkIbpmLbmrrVcIl1cbiAgICAgICAgYWZ0ZXJBY3Rpb25bXCJhZnRlciBhY3Rpb25cIl1cbiAgICBlbmRcbiAgICBiZWZvcmVBY3Rpb24gPT0-IGFjdGlvblxuICAgIHN0YWdlQnVpbGQgPT0-IGFmdGVyQWN0aW9uXG4gICAgXG5cbiIsIm1lcm1haWQiOnsidGhlbWUiOiJkYXJrIn0sInVwZGF0ZUVkaXRvciI6ZmFsc2UsImF1dG9TeW5jIjp0cnVlLCJ1cGRhdGVEaWFncmFtIjpmYWxzZX0)
+![](https://mermaid.ink/svg/pako:eNqVkzFPg0AUx7_K5WbbwZGkTQDdHIyO4vCAR0s8DnIcatN2q41jR6cOxtlNY_TzFNNv4QGFFktCewt3eT_-_8e7P2PqhC5SjXosfHCGICS5uLI4UStO7IGAaEhiCQO8FHhj0fXrbPU2-13M1y-f6fuHRW8LNls2eqFAnTHFFXsCjCmEdDr9supIP-Q7QH6uZJC7Td46h0x09TxPl4sG50Ilt5k4ynNCwkjxYYQC8spjK35a40ctvIT4TldvZE8CB8BGCdsHwGYJO22DMRKfuYpOl7PVz3fDZPJGSafbzRwGyLMPRFK0zV0SQRyTexA-2AzjSTUAvTYN2JM0jpc0apL2nqR5vKRZk2wdlskQsuilX0_NAQZPoqgSmp-2Ac0vqSDyhG_KecD_2e5GnfR6_VKk6Km6t6K09aQnNEARgO-q33Gc0SoGQwzQoprauuhBwqRFLT5VaBK5akjnri9DQTUPWIwnFBIZXo-4QzUpEiyhMx_UGIINNf0DkxRfFg)
 
 ```mermaid
 flowchart LR
     subgraph stagePre["预处理阶段"]
-        beforeAction["before action"]
+        beforeAll["before all"] --> beforeAction["before action"]
     end
     subgraph stageAnal["分析阶段"]
         action --> |call| op["operation x"]
@@ -145,7 +153,7 @@ flowchart LR
         taskC -..-> |generate task and pass variables|operationC["operation c"]
     end
     subgraph stageClean["清理阶段"]
-        afterAction["after action"]
+        afterAction["after action"] --> afterAll["after all"]
     end
     beforeAction ==> action
     stageBuild ==> afterAction
